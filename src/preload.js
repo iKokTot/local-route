@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld('localRoute', {
   saveVless: (raw) => ipcRenderer.invoke('vless:save', raw),
   deleteVless: () => ipcRenderer.invoke('vless:delete'),
   pickApplication: () => ipcRenderer.invoke('applications:pick'),
+  setErrorReports: (enabled) => ipcRenderer.invoke('reports:set', enabled),
+  testErrorReports: () => ipcRenderer.invoke('reports:test'),
   exportDiagnostics: () => ipcRenderer.invoke('diagnostics:export'),
   explainRoute: (site) => ipcRenderer.invoke('route:explain', site),
   onProgress: (callback) => {

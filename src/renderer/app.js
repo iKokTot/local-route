@@ -207,6 +207,9 @@ function renderControls() {
   }
 }
 function renderState() {
+  $("#error-report-settings")?.classList.toggle("hidden",isAndroid());
+  const reportToggle=$("#error-report-toggle");
+  if(reportToggle)reportToggle.checked=state.errorReportsEnabled===true;
   renderUpdates();
   $('#restore-previous-dpi').classList.toggle('hidden',!state.previousDpi || isAndroid());
   $('#restore-previous-dpi').disabled=Boolean(state.active || state.operation || pending || dirty('dpi'));
@@ -224,8 +227,9 @@ function renderState() {
   const health=state.vlessActive?state.vpnHealth:null;
   const healthLabel=health?.status==='healthy'?'HTTPS проверен':health?.status==='degraded'?'Сеть недоступна':health?.status==='checking'?'Проверяю сеть':health && health.status!=='off'?'Нужна проверка':null;
   status('#vless-run-state', state.vlessError ? (state.vlessActive ? 'Нужна проверка' : 'VPN отключён') : state.vlessActive ? (healthLabel || 'Запущен') : (state.vlessConfigured ? 'Готов к запуску' : 'Не настроен'), state.vlessError || health?.status==='degraded' ? 'error' : state.vlessActive && (!health || health.status==='healthy') ? 'active' : health?'waiting':'');
-  const tgStatus = state.telegramBusy ? 'Запускается…' : (state.telegramActive ? 'Прокси готов' : (state.telegramError ? 'Ошибка прокси' : 'Выключен'));
-  const tgLevel = state.telegramBusy ? 'waiting' : (state.telegramActive ? 'active' : (state.telegramError ? 'error' : ''));
+  const tgWarning = state.telegramError || state.telegramNetworkWarning || '';
+  const tgStatus = state.telegramBusy ? 'Запускается…' : (tgWarning ? 'Нужна проверка' : (state.telegramActive ? 'Локальный порт готов' : 'Выключен'));
+  const tgLevel = state.telegramBusy ? 'waiting' : (tgWarning ? 'error' : (state.telegramActive ? 'waiting' : ''));
   status('#telegram-run-state', tgStatus, tgLevel);
   status('#telegram-state', tgStatus, tgLevel);
   status('#vless-state', state.vlessActive ? (healthLabel || 'Запущен') : (state.vlessConfigured ? 'Профиль сохранён' : 'Не настроен'), health?.status==='degraded'?'error':state.vlessActive ? 'active' : '');
@@ -235,8 +239,8 @@ function renderState() {
   const allTraffic = state.vless?.mode !== 'selective';
   $('#vless-detail').textContent = state.vlessError ? (state.vlessActive ? state.vlessError : 'Трафик может идти напрямую. Проверьте VPN.') : health?.status==='degraded' ? 'Процесс работает, но HTTPS через сервер не отвечает. Проверьте сеть или сервер.' : state.vlessConfigured ? (allTraffic ? 'Весь трафик через VPN, кроме исключений, локальной сети и TGWs.' : 'Выбранные сайты и приложения через ваш сервер.') : 'Добавьте сервер и настройте исключения из VPN.';
   $('#vless-detail').title=state.vlessError || '';
-  $('#telegram-detail').textContent = state.telegramActive ? 'Прокси готов. Подтвердите подключение в Telegram.' : (state.telegramError || 'После запуска подключите прокси в Telegram.');
-  $('#telegram-error').textContent = state.telegramError || '';
+  $('#telegram-detail').textContent = tgWarning || (state.telegramActive ? 'Локальный прокси запущен. Доступность сообщений проверьте в Telegram.' : 'После запуска подключите прокси в Telegram.');
+  $('#telegram-error').textContent = tgWarning;
   $('#vless-profile-hint').textContent = state.vlessConfigured ? 'Ссылка уже сохранена и скрыта. Вставьте новую, чтобы заменить сервер.' : 'Ссылка хранится на компьютере в зашифрованном виде и не попадает в журнал.';
   $('#route-mode-title').textContent = allTraffic ? 'Через сервер VLESS' : 'Напрямую';
   $('#route-mode-description').textContent = state.vlessConfigured ? (allTraffic ? 'Сохранённый профиль: весь внешний трафик через сервер; исключения, локальная сеть и TGWs — напрямую.' : 'Сохранённый профиль: только выбранные сайты и приложения через сервер. Остальные соединения — напрямую.') : 'После сохранения здесь появится описание маршрута для остального трафика.';
@@ -455,6 +459,7 @@ function addDomain(kind) {
 }
 async function handleAction(button) {
   const id = button.id;
+  if(id==="test-error-report")return perform("reports","Отправляю тестовый отчёт…",()=>window.localRoute.testErrorReports());
   if(id==='check-updates') {
     button.disabled=true;
     try {const result=await window.localRoute.checkUpdates();state.appUpdate=result.update || {status:'error',message:result.message || 'Не удалось проверить обновления.'};}
@@ -581,6 +586,11 @@ document.addEventListener('change', (event) => {
     $('#vless-app-count').textContent = `${vlessDraft.excludedApps.length} выбрано`;
   }
   if (input.id === 'vless-mode') { vlessDraft.mode = input.value; renderMode(); }
+  if(input.id==='error-report-toggle') {
+    const enabled=input.checked;
+    input.checked=state.errorReportsEnabled===true;
+    return perform('save','Сохраняю настройку отчётов…',()=>window.localRoute.setErrorReports(enabled));
+  }
   if(input.id==='update-checks-enabled') {
     const enabled=input.checked;input.disabled=true;
     window.localRoute.setUpdateChecks(enabled).then(reply=>{

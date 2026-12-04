@@ -673,6 +673,21 @@ test('command groups explain unavailable actions without relying on disabled too
   assert.deepEqual(page.errors,[]);await page.close();
 });
 
+test('Telegram shows local readiness separately from recorded transport errors',async()=>{
+  const initial=fixture();initial.telegramActive=true;
+  const page=await open(initial);await nav(page,'telegram');
+  assert.equal(await page.locator('#telegram-state').textContent(),'Локальный порт готов');
+  assert.match(await page.locator('#telegram-detail').textContent(),/Доступность сообщений проверьте/);
+  await page.evaluate(()=>{
+    mock.state.telegramNetworkWarning='В журнале есть неудачные попытки соединения с Telegram.';
+    mock.progress(mock.state.operation);
+  });
+  await page.waitForFunction(()=>document.querySelector('#telegram-state').textContent==='Нужна проверка');
+  assert.match(await page.locator('#telegram-error').textContent(),/неудачные попытки/);
+  assert.equal(await page.locator('#telegram-stop').isEnabled(),true);
+  assert.deepEqual(page.errors,[]);await page.close();
+});
+
 test('Route explanation is compact, readable and remains available during other operations',async()=>{
   const page=await open();await nav(page,'routes');
   assert.equal(await page.locator('#route-inspector').getAttribute('open'),null);

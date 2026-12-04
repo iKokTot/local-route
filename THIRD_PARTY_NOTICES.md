@@ -19,8 +19,8 @@ It is obtained from the official SagerNet release and distributed under its incl
 
 # TGWs Proxy
 
-The console-only Telegram component is built from Flowseal/tg-ws-proxy 1.11.2,
-commit `307a384ab7f522e34bb1a045884d0bd90f40bee5`, under MIT.
-Source: https://github.com/Flowseal/tg-ws-proxy/tree/307a384ab7f522e34bb1a045884d0bd90f40bee5
+The console-only Telegram component is built from Flowseal/tg-ws-proxy 1.12.0,
+commit `3fc8b9ee984fc36f52d59b2323735dc8d681864d`, under MIT.
+Source: https://github.com/Flowseal/tg-ws-proxy/tree/3fc8b9ee984fc36f52d59b2323735dc8d681864d
 The upstream notice is bundled at `engine/tg-ws/LICENSE`.
 Python and Python dependencies retain their notices in the bundled `_internal` directory.

@@ -28,4 +28,20 @@ function listenerReady(port, timeoutMs = 500) {
     socket.once('error', () => finish(false));
   });
 }
-module.exports = { proxySettings, proxySecret, proxyLink, portAvailable, listenerReady };
+// Pool hits and an open loopback socket do not establish Telegram availability.
+// Keep a bounded, translated warning instead of passing remote log text to the UI.
+function telegramConnectionWarning(line) {
+  if (/CF WebSocket timed out|TCP fallback .*failed|no fallback available|CF worker pool refill failed/i.test(line))
+    return 'В журнале есть неудачные попытки соединения с Telegram. Если сообщения не загружаются, откройте журнал прокси.';
+  if (/CF WebSocket failed/i.test(line))
+    return 'Ошибка внешнего WebSocket-соединения. Проверьте загрузку сообщений в Telegram и журнал прокси.';
+  if (/Failed to restart server/i.test(line))
+    return 'Не удалось восстановить локальный прокси. Остановите его и запустите повторно.';
+  return '';
+}
+function telegramResponseReceived(line) {
+  // Upstream emits actual received packet counts when a WS session closes.
+  // A pool hit or a successful handshake alone is insufficient.
+  return /WS session closed .*\bv[\d.]+\w* \(([1-9]\d*) pkts\)/.test(line);
+}
+module.exports = { proxySettings, proxySecret, proxyLink, portAvailable, listenerReady, telegramConnectionWarning, telegramResponseReceived };

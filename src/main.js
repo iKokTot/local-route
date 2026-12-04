@@ -15,7 +15,7 @@ const { launchSettings } = require('./core/launch-settings');
 const { runVlessCheck,checkProxyTargets,checkProxySpeed,freePort } = require('./core/vless-check');
 const {waitForListener} = require('./core/runtime-readiness');
 const { detectVlessNetwork } = require('./core/network');
-const { proxySettings, proxySecret, proxyLink, portAvailable, listenerReady } = require('./core/telegram-proxy');
+const { proxySettings, proxySecret, proxyLink, portAvailable, listenerReady, telegramConnectionWarning, telegramResponseReceived } = require('./core/telegram-proxy');
 const { createStateStore } = require('./core/state-store');
 const { createOperationCoordinator, checkOperation } = require('./core/operations');
 const { runCommand, runWithInput, terminateChild, inspectNetworkConflicts,spawnOwned } = require('./platform/windows');
@@ -29,6 +29,31 @@ const {probeThroughProxy}=require('./core/vless-check');
 const {createLibraryView}=require('./core/library-view');
 const publicLibraryView=createLibraryView({readLibrary:state=>readVlessLibrary(state)});
 const APP_VERSION = require('../package.json').version;
+const reportEndpoint = require('./config/error-reports.json').endpoint;
+let lastReportAttempt = -Infinity;
+let reportInFlight = false;
+async function sendErrorReport(component, exitCode) {
+  if (component !== 'test' && readState().errorReportsEnabled !== true) return;
+  if (reportInFlight || (component !== 'test' && Date.now() - lastReportAttempt < 60000)) return;
+  reportInFlight = true;
+  if (component !== 'test') lastReportAttempt = Date.now();
+  try {
+    const report = { version: APP_VERSION, component, exitCode: Number.isInteger(exitCode) ? exitCode : null };
+    const response = await fetch(reportEndpoint, {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(report)
+    });
+    await response.body?.cancel();
+    if (!response.ok) throw new Error('Сервер не принял отчёт.');
+    return true;
+  } finally {
+    reportInFlight = false;
+  }
+}
+function reportUnexpectedExit(component, code) {
+  sendErrorReport(component, code).catch(() => {});
+}
+
 const appUpdates = require('./core/app-updates').createUpdateChecker({currentVersion:APP_VERSION,onChange:publishUpdates});
 let updateNotification=null;
 function publishUpdates(update) {
@@ -47,19 +72,21 @@ function publishUpdates(update) {
 let telegramProcess = null;
 let telegramBusy = false;
 let telegramError = '';
+let telegramNetworkWarning = '';
 const telegramRunning = () => Boolean(telegramProcess && telegramProcess.exitCode === null && !telegramProcess.killed);
 async function stopTelegram() {
   const child = telegramProcess;
   if (child) { expectedStops.add(child); await terminateChild(child); }
   if (telegramProcess === child) telegramProcess = null;
   telegramError = '';
+  telegramNetworkWarning = '';
   pushLog('Telegram: локальный прокси остановлен.');
 }
 async function startTelegram(operation = activeOperation) {
   checkOperation(operation);
   if (telegramRunning()) return { ok: true };
   if (telegramBusy) return { ok: false, message: 'Telegram-прокси уже запускается.' };
-  telegramBusy = true; telegramError = '';
+  telegramBusy = true; telegramError = ''; telegramNetworkWarning = '';
   try {
     const state = readState();
     const settings = proxySettings(state.telegram);
@@ -76,9 +103,15 @@ async function startTelegram(operation = activeOperation) {
     }
     const child = spawnOwned(executable, ['--host', '127.0.0.1', '--port', String(settings.port), '--secret', secret, '--pool-size', '2'], { windowsHide: true, cwd: path.dirname(executable), stdio: ['ignore', 'pipe', 'pipe'] });
     telegramProcess = child;
-    captureProcessOutput(child, 'tgws', [secret]);
+    captureProcessOutput(child, 'tgws', [secret], (line) => {
+      if (telegramProcess !== child) return;
+      const warning = telegramConnectionWarning(line);
+      if (warning) telegramNetworkWarning = warning;
+      else if (telegramResponseReceived(line)) telegramNetworkWarning = '';
+    });
     child.once('error', (error) => { telegramError = error.message; if (telegramProcess === child) telegramProcess = null; });
     child.once('exit', (code) => {
+      if (!expectedStops.has(child)) reportUnexpectedExit('telegram', code);
       if (!expectedStops.has(child)) telegramError = `Telegram-прокси завершился: код ${code}. Откройте журнал.`;
       if (telegramProcess === child) telegramProcess = null;
     });
@@ -258,6 +291,7 @@ async function startVless(operation = activeOperation) {
   child.once('error', (error) => { pushLog(`VLESS: ошибка запуска: ${error.message}`); if (vlessProcess === child) vlessProcess = null; });
   child.once('exit', (code) => {
     if (!expectedStops.has(child)) {
+      reportUnexpectedExit('vpn', code);
       vlessError='VPN неожиданно отключён. Трафик может идти напрямую. Запустите VPN повторно или проверьте журнал.';
       lastVlessCheck=null;
       vpnHealth.stop();
@@ -293,10 +327,10 @@ function pushLog(message) {
   queuedLogs.push(`${line}\n`);
   if (!logFlushTimer) { logFlushTimer = setTimeout(() => { logFlushTimer = null; flushLogs(); }, 250); logFlushTimer.unref?.(); }
 }
-function captureProcessOutput(child, prefix, secrets = []) {
+function captureProcessOutput(child, prefix, secrets = [], onLine = () => {}) {
   for (const stream of [child.stdout, child.stderr]) {
     if (!stream) continue;
-    const sink = createLineSink((line) => {if(!/^LR_SUPERVISOR_CHILD=\d+$/.test(line))pushLog(`[${prefix}] ${line}`);}, secrets);
+    const sink = createLineSink((line) => {if(!/^LR_SUPERVISOR_CHILD=\d+$/.test(line)){onLine(line);pushLog(`[${prefix}] ${line}`);}}, secrets);
     stream.on('data', sink); stream.once('end', sink.end);
   }
 }
@@ -469,6 +503,7 @@ async function startEngine(operation = activeOperation) {
     engineProcess.stderr?.on('data', writeEngineOutput);
     child.once('error', (error) => { pushLog(`Ошибка запуска: ${error.message}`); if (engineProcess === child) engineProcess = null; });
     child.once('exit', (code) => {
+      if (!expectedStops.has(child)) reportUnexpectedExit('dpi', code);
       if (!expectedStops.has(child) && code !== null) pushLog(`Движок неожиданно завершился с кодом ${code}. Причина указана строками [winws] выше.`);
       if (engineProcess === child) engineProcess = null;
     });
@@ -506,7 +541,7 @@ function publicState(next) {
   safe.vlessSubscriptions = view.subscriptions;
   safe.platform = 'windows';
   return { ...safe, appUpdate:appUpdates.snapshot(), vpnHealth:vpnHealth.snapshot(), vpnCheck:lastVlessCheck?.serverId===serverId(current) ? lastVlessCheck : null, appVersion: APP_VERSION, catalog: publicCatalog(), operation: activeOperation ? { kind: activeOperation.kind, progress: activeOperation.progress, cancelled: activeOperation.cancelled } : null,
-    storageWarning: stateStore?.warning || libraryWarning, autoStartWarning,vlessError, telegram: proxySettings(next.telegram), telegramActive: telegramRunning(), telegramBusy, telegramError, active: engineIsRunning(), vlessActive: vlessIsRunning() };
+    storageWarning: stateStore?.warning || libraryWarning, autoStartWarning,vlessError, telegram: proxySettings(next.telegram), telegramActive: telegramRunning(), telegramBusy, telegramError, telegramNetworkWarning, active: engineIsRunning(), vlessActive: vlessIsRunning() };
 }
 function profilesTargetSame(left, right) {
   return left.services.join('\n') === right.services.join('\n') && left.domains.join('\n') === right.domains.join('\n');
@@ -559,7 +594,7 @@ function diagnostics(state) {
     { label: 'Профиль', value: state.profile.domains.length ? `${state.profile.domains.length} доменов выбрано` : 'Сервисы не выбраны', level: state.profile.domains.length ? 'ok' : 'warning' },
     { label: 'Сетевой движок', value: externalWinwsPids.length ? 'Обнаружен внешний winws — возможен конфликт' : (localEngineRunning ? 'Запущен Local Route' : (fs.existsSync(engineExecutable()) ? 'Готов к запуску' : 'Не найден в сборке')), level: externalWinwsPids.length ? 'warning' : (localEngineRunning ? 'ok' : 'neutral') },
     { label: 'VLESS-маршрутизация', value: state.vlessConfigured ? (localVlessRunning ? (state.vless.mode === 'exclude' ? `VPN с исключениями: ${state.vless.excludedDomains.length} доменов и ${state.vless.excludedApps.length} приложений напрямую` : state.vless.mode === 'all' ? 'Весь интернет через туннель' : `${state.vless.domains.length} доменов через туннель`) : 'Профиль готов к запуску') : 'Не настроена', level: localVlessRunning ? 'ok' : (state.vlessConfigured ? 'neutral' : 'warning') },
-    { label: 'Telegram-прокси', value: telegramBusy ? 'Запускается' : (telegramRunning() ? 'Локальный порт готов; подключение проверьте в Telegram' : (telegramError || 'Выключен')), level: telegramError ? 'warning' : (telegramRunning() ? 'ok' : 'neutral') },
+    { label: 'Telegram-прокси', value: telegramBusy ? 'Запускается' : (telegramError || telegramNetworkWarning || (telegramRunning() ? 'Локальный порт готов; подключение проверьте в Telegram' : 'Выключен')), level: telegramError || telegramNetworkWarning ? 'warning' : 'neutral' },
     { label: 'Диагностика', value: 'Журнал хранится на компьютере. VLESS направляет выбранный трафик через ваш сервер.', level: 'neutral' }
   ];
   if (state.profile.services.includes('telegram')) {
@@ -1233,6 +1268,17 @@ registerIpc('applications:pick', async () => {
   const name = path.basename(result.filePaths[0]);
   if (!/^[a-z0-9][a-z0-9._ -]{0,120}\.exe$/i.test(name)) return {ok:false,message:'Это имя приложения не поддерживается. Добавьте имя .exe вручную.'};
   return {ok:true,process:name};
+});
+registerIpc('reports:set', (_event, enabled) => {
+  if (typeof enabled !== 'boolean') return {ok:false,message:'Некорректная настройка отчётов.'};
+  writeState({...readState(),errorReportsEnabled:enabled});
+  return {ok:true,state:publicState(readState())};
+});
+registerIpc('reports:test', async () => {
+  try {
+    const sent = await sendErrorReport('test', null);
+    return sent ? {ok:true,message:'Тестовый отчёт принят сервером.'} : {ok:false,message:'Дождитесь завершения текущей отправки.'};
+  } catch { return {ok:false,message:'Сервер отчётов недоступен. Проверьте подключение к Tailscale.'}; }
 });
 registerIpc('diagnostics:export', async () => {
   await refreshDiagnostics({force:true});
