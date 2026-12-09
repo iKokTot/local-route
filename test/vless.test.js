@@ -28,7 +28,7 @@ test('selective routing can identify domains and covers IPv4 and IPv6', () => {
   assert.equal(config.route.rules[0].action, 'sniff');
   assert(config.inbounds[0].address.some((address) => address.includes(':')));
   assert(config.inbounds[0].address.some((address) => address.includes('.')));
-  const appRule = config.route.rules.find((rule) => rule.process_name?.includes('ChatGPT.exe'));
+  const appRule = config.route.rules.find((rule) => rule.process_name?.includes('ChatGPT.exe') && rule.outbound === 'vless-out');
   assert.equal(appRule.outbound, 'vless-out');
   assert(appRule.process_name.includes('codex.exe'));
   assert(config.route.rules.findIndex((rule) => rule.ip_is_private) < config.route.rules.indexOf(appRule));
@@ -167,5 +167,33 @@ test('Windows process rules distinguish a selected executable from an unselected
     await new Promise((resolve) => target.close(resolve));
     for (const file of [selected, helper, configFile]) if (fs.existsSync(file)) fs.unlinkSync(file);
     fs.rmdirSync(directory);
+  }
+});
+
+
+test('proxy IPv6 is opt-in independently of local uplink, with direct exemptions first', () => {
+  for (const ipv6 of [false, true]) {
+    for (const mode of ['all', 'exclude', 'selective']) {
+      const config = createSingBoxConfig(uri, { mode, services: ['chatgpt'], apps: ['ChatGPT.exe'], excludedDomains: ['example.org'], excludedApps: ['direct.exe'] }, { ipv6, dpiDomains: ['direct.example'] });
+      const filters = config.dns.rules.filter(r => r.action === 'predefined');
+      assert(filters.length > 0);
+      assert(filters.every(r => r.query_type.includes('AAAA') && r.rcode === 'NOERROR' && !r.answer));
+      const directDns = config.dns.rules.findIndex(r => r.server === 'local-dns');
+      assert(directDns < config.dns.rules.indexOf(filters[0]));
+      const rejects = config.route.rules.filter(r => r.ip_version === 6 && r.action === 'reject');
+      assert(rejects.length > 0);
+      assert(rejects.every(r => r.no_drop));
+      assert(config.route.rules.findIndex(r => r.ip_is_private) < config.route.rules.indexOf(rejects[0]));
+      assert(config.route.rules.findIndex(r => r.domain_suffix?.includes('direct.example')) < config.route.rules.indexOf(rejects[0]));
+      if (mode === 'selective') {
+        assert(filters.some(r => r.domain_suffix?.includes('chatgpt.com')));
+        assert(filters.some(r => r.process_name?.includes('ChatGPT.exe')));
+        assert(filters.every(r => r.domain_suffix || r.process_name));
+        assert(rejects.every(r => r.domain_suffix || r.process_name));
+      }
+      const dual = createSingBoxConfig(uri, { mode }, { ipv6, proxyIpv6: true });
+      assert(!dual.dns.rules.some(r => r.action === 'predefined'));
+      assert(!dual.route.rules.some(r => r.ip_version === 6 && r.action === 'reject'));
+    }
   }
 });

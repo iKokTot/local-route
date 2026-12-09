@@ -59,7 +59,7 @@ function createVlessProfile({ services = ['tiktok', 'instagram'], customDomains 
   const exclusions = mode === 'exclude';
   return { mode: exclusions ? 'exclude' : mode === 'all' ? 'all' : 'selective', services: exclusions ? [] : selected, customDomains: exclusions ? [] : [...new Set(customDomains.map(normalizeDomain).filter(isDomain))], apps: exclusions ? [] : [...new Set(apps.map(normalizeProcessName).filter(Boolean))].sort(), domains: exclusions ? [] : [...new Set(domains)].sort(), excludedDomains: [...new Set(excludedDomains.map(normalizeDomain).filter(isDomain))].sort(), excludedApps: [...new Map(excludedApps.map(normalizeProcessName).filter(Boolean).map(name => [name.toLowerCase(), name])).values()].sort() };
 }
-function createSingBoxConfig(uri, rawProfile, { ipv6 = false, dpiDomains = [], diagnosticPort, exclusionCachePath } = {}) {
+function createSingBoxConfig(uri, rawProfile, { ipv6 = false, dpiDomains = [], diagnosticPort, exclusionCachePath, proxyIpv6 = false } = {}) {
   const outbound = { ...parseProxyInput(uri), tag: 'vless-out' };
   const profile = createVlessProfile(rawProfile);
   const selective = profile.mode === 'selective';
@@ -68,6 +68,10 @@ function createSingBoxConfig(uri, rawProfile, { ipv6 = false, dpiDomains = [], d
   // shared CDN IP reverse lookup or plaintext SNI (which ECH can hide).
   // Only excluded domains use this pool; other traffic keeps ordinary DNS.
   const excludedDns = profile.mode === 'exclude' && directDomains.length > 0;
+  // Uplink IPv6 says nothing about IPv6 egress on the remote proxy.
+  // Keep the tunnel IPv4-only unless remote IPv6 support is explicitly known.
+  const noProxyAAAA = { query_type: ['AAAA'], action: 'predefined', rcode: 'NOERROR' };
+  const rejectProxyIPv6 = { ip_version: 6, action: 'reject', no_drop: true };
   return {
     log: { level: 'warn', timestamp: true },
     ...(excludedDns && exclusionCachePath ? {experimental:{cache_file:{enabled:true,path:exclusionCachePath,store_fakeip:true}}} : {}),
@@ -81,7 +85,12 @@ function createSingBoxConfig(uri, rawProfile, { ipv6 = false, dpiDomains = [], d
         ...(excludedDns ? [{ domain_suffix: directDomains, query_type: ['A', 'AAAA'], action: 'route', server: 'excluded-dns', rewrite_ttl: 60 }] : []),
         ...(directDomains.length ? [{ domain_suffix: directDomains, action: 'route', server: 'local-dns' }] : []),
         ...(profile.mode === 'exclude' && profile.excludedApps.length ? [{process_name:profile.excludedApps,action:'route',server:'local-dns'}] : []),
-        ...(selective && profile.domains.length ? [{ domain_suffix: profile.domains, action: 'route', server: 'vless-dns' }] : [])
+        ...(!proxyIpv6 ? (selective ? [
+          ...(profile.domains.length ? [{ ...noProxyAAAA, domain_suffix: profile.domains }] : []),
+          ...(profile.apps.length ? [{ ...noProxyAAAA, process_name: profile.apps }] : [])
+        ] : [noProxyAAAA]) : []),
+        ...(selective && profile.domains.length ? [{ domain_suffix: profile.domains, action: 'route', server: 'vless-dns' }] : []),
+        ...(selective && profile.apps.length ? [{ process_name: profile.apps, action: 'route', server: 'vless-dns' }] : [])
       ],
       final: selective ? 'local-dns' : 'vless-dns'
     },
@@ -107,6 +116,10 @@ function createSingBoxConfig(uri, rawProfile, { ipv6 = false, dpiDomains = [], d
         // Локальные домены DPI имеют приоритет даже перед правилом целого приложения.
         ...(directDomains.length ? [{ domain_suffix: directDomains, outbound: 'direct' }] : []),
         ...(profile.mode === 'exclude' && profile.excludedApps.length ? [{ process_name: profile.excludedApps, outbound: 'direct' }] : []),
+        ...(!proxyIpv6 ? (selective ? [
+          ...(profile.domains.length ? [{ ...rejectProxyIPv6, domain_suffix: profile.domains }] : []),
+          ...(profile.apps.length ? [{ ...rejectProxyIPv6, process_name: profile.apps }] : [])
+        ] : [rejectProxyIPv6]) : []),
         ...(selective && profile.domains.length ? [{ domain_suffix: profile.domains, outbound: 'vless-out' }] : []),
         ...(selective && profile.apps.length ? [{ process_name: profile.apps, outbound: 'vless-out' }] : [])
       ],

@@ -22,7 +22,7 @@ test('Prediction agrees with generated domain rules for all supported routing mo
     const profile={mode,excludedDomains:['avito.ru'],customDomains:['example.org'],services:[]};
     const config=createSingBoxConfig(uri,profile,{dpiDomains:['youtube.com']});
     for(const domain of ['avito.ru','www.avito.ru','example.org','youtube.com','other.org']) {
-      const matched=config.route.rules.find(rule=>rule.domain_suffix?.some(suffix=>domain===suffix || domain.endsWith('.'+suffix)));
+      const matched=config.route.rules.find(rule=>(!rule.ip_version || rule.ip_version === 4) && rule.domain_suffix?.some(suffix=>domain===suffix || domain.endsWith('.'+suffix)));
       const actual=matched?.outbound || config.route.final;
       assert.equal(explainRoute(domain,{profile,vpnActive:true,dpiActive:true,dpiDomains:['youtube.com']}).route,actual==='direct'?'direct':'vpn');
     }
