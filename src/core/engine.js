@@ -3,6 +3,8 @@ const { createProfile } = require('./profile');
 
 function buildEngineArgs({ engineRoot, hostListPath, googleHostListPath = hostListPath, generalHostListPath = hostListPath, telegramIpSetPath, profile }) {
   const selected = createProfile(profile);
+  const zapret2=require('./zapret2-engine').buildZapret2Args({engineRoot,hostListPath,googleHostListPath,generalHostListPath,profile:selected});
+  if(zapret2)return zapret2;
   const updated=require('./flowseal-engine').buildFlowsealArgs({engineRoot,hostListPath,googleHostListPath,generalHostListPath,profile:selected});
   if(updated)return updated;
   const upstreamFamilies = {

@@ -6,15 +6,20 @@
       "files": 20,
       "bytes": 3313175
     },
-    "sing-box/sing-box-1.14.2-windows-amd64": {
-      "sha256": "7154d6f882a27dbfdc897f5b48e4e62e12d0c31c52f1fff47e78821e2c68de5d",
+    "zapret2": {
+      "sha256": "16386fb05a08b75977d93001062d9bc9efab521023e065f7491891acb8c57f99",
+      "files": 38,
+      "bytes": 3941170
+    },
+    "sing-box/sing-box-1.14.8-windows-amd64": {
+      "sha256": "b9653a1f687e301103f69f86f0cfbc1defd7bd3c9f16e82887c5b1c76f1f865b",
       "files": 3,
-      "bytes": 91477288
+      "bytes": 92486440
     },
     "tg-ws": {
-      "sha256": "d5a20032560ae81375a8829d458a6d362c9b14842ca668a799a41442d7a9cd52",
+      "sha256": "95a5f293abe643c87d7a79e9f5aa9a11e1a89830c78dd8debef580f37c1576c0",
       "files": 78,
-      "bytes": 32636326
+      "bytes": 32636658
     }
   }
 }

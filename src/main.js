@@ -101,7 +101,9 @@ async function startTelegram(operation = activeOperation) {
       secret = proxySecret();
       writeState({ ...readState(), telegramSecret: safeStorage.encryptString(secret).toString('base64') });
     }
-    const child = spawnOwned(executable, ['--host', '127.0.0.1', '--port', String(settings.port), '--secret', secret, '--pool-size', '2'], { windowsHide: true, cwd: path.dirname(executable), stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawnOwned(executable, ['--host', '127.0.0.1', '--port', String(settings.port), '--secret-stdin', '--pool-size', '2'], { windowsHide: true, cwd: path.dirname(executable), stdio: ['pipe', 'pipe', 'pipe'] });
+    child.stdin?.on('error', () => {});
+    child.stdin?.end(secret+'\n');
     telegramProcess = child;
     captureProcessOutput(child, 'tgws', [secret], (line) => {
       if (telegramProcess !== child) return;
@@ -218,7 +220,7 @@ async function cancelAndStop(scope = 'all') {
 }
 
 function engineRoot() { return app.isPackaged ? path.join(process.resourcesPath, 'app', 'engine') : path.join(__dirname, '..', 'engine'); }
-function singBoxExecutable() { return path.join(engineRoot(), 'sing-box', 'sing-box-1.14.2-windows-amd64', 'sing-box.exe'); }
+function singBoxExecutable() { return path.join(engineRoot(), require('./config/engine-versions.json').singBox.directory, 'sing-box.exe'); }
 function vlessConfigPath() { return path.join(app.getPath('userData'), 'runtime', 'sing-box.json'); }
 function vlessIsRunning() { return Boolean(vlessProcess && !vlessProcess.killed && vlessProcess.exitCode === null); }
 function encodeVlessUri(uri) {
@@ -345,10 +347,10 @@ async function flushLogs() {
   }).catch(() => {});
   try { await logFlushPromise; } finally { logFlushPromise = null; }
 }
-function engineExecutable() { return path.join(engineRoot(), 'bin', 'winws.exe'); }
+function engineExecutable(strategy=readState().profile.strategy) { return strategy.startsWith('fs200') ? path.join(engineRoot(),'zapret2','bin','winws2.exe') : path.join(engineRoot(), 'bin', 'winws.exe'); }
 function engineIsRunning() { return Boolean(engineProcess && !engineProcess.killed && engineProcess.exitCode === null); }
 async function localRouteEnginePids() {
-  const script = "$all=@(Get-CimInstance Win32_Process);$routes=@($all|Where-Object {$_.Name -eq 'Local Route.exe'}|ForEach-Object {$_.ProcessId});@($all|Where-Object {$_.Name -eq 'winws.exe' -and $routes -contains $_.ParentProcessId}|ForEach-Object {$_.ProcessId})|ConvertTo-Json -Compress";
+  const script = "$all=@(Get-CimInstance Win32_Process);$routes=@($all|Where-Object {$_.Name -eq 'Local Route.exe'}|ForEach-Object {$_.ProcessId});@($all|Where-Object {$_.Name -in @('winws.exe','winws2.exe') -and $routes -contains $_.ParentProcessId}|ForEach-Object {$_.ProcessId})|ConvertTo-Json -Compress";
   try {
     const raw = (await runCommand('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script])).trim();
     if (!raw) return [];
@@ -360,8 +362,8 @@ async function otherWinwsPids({ force = false, signal } = {}) {
   const now = Date.now();
   if (!force && now - externalWinwsCache.checkedAt < 2500) return externalWinwsCache.pids;
   try {
-    const rows = await runCommand('tasklist.exe', ['/FI', 'IMAGENAME eq winws.exe', '/FO', 'CSV', '/NH'], {signal});
-    const pids = rows.split(/\r?\n/).map((line) => /^"winws\.exe","(\d+)"/i.exec(line)?.[1]).filter(Boolean).map(Number).filter((pid) => pid !== engineProcess?.pid && pid !== engineProcess?.managedPid);
+    const rows = (await Promise.all(['winws.exe','winws2.exe'].map(name=>runCommand('tasklist.exe', ['/FI', 'IMAGENAME eq '+name, '/FO', 'CSV', '/NH'], {signal})))).join('\n');
+    const pids = rows.split(/\r?\n/).map((line) => /^"winws2?\.exe","(\d+)"/i.exec(line)?.[1]).filter(Boolean).map(Number).filter((pid) => pid !== engineProcess?.pid && pid !== engineProcess?.managedPid);
     externalWinwsCache = { checkedAt: now, pids };
     return pids;
   } catch {
@@ -385,7 +387,7 @@ async function stopEngine({ silent = false, recover = true, refreshRoutes = true
   if (refreshRoutes && child && vlessIsRunning() && !activeOperation?.cancelled) await refreshVlessRouting();
   return { active: false };
 }
-function waitForEarlyExit(child, timeoutMs = 900) {
+function waitForEarlyExit(child, timeoutMs = 900, requireCapture = false) {
   return new Promise((resolve) => {
     let settled = false;
     const finish = (value) => {
@@ -402,8 +404,9 @@ function waitForEarlyExit(child, timeoutMs = 900) {
     const onExit = (code) => finish({ code });
     // winws reports this shortly after WinDivert is ready. Using it avoids an
     // unnecessary 900ms delay before every strategy in the selector.
-    const onOutput = (chunk) => { if (/windivert initialized\. capture is started/i.test(String(chunk))) finish(null); };
-    const timer = setTimeout(() => finish(null), timeoutMs);
+    let output='';
+    const onOutput = (chunk) => { output=(output+String(chunk)).slice(-4096);if (/windivert initialized\. capture is started/i.test(output)) finish(null); };
+    const timer = setTimeout(() => finish(requireCapture ? {error:new Error('Движок не подтвердил готовность перехвата пакетов.')} : null), timeoutMs);
     child.once('error', onError);
     child.once('exit', onExit);
     child.stdout?.on('data', onOutput);
@@ -498,22 +501,22 @@ async function startEngine(operation = activeOperation) {
   try {
     const child = spawnOwned(executable, args, { windowsHide: true, cwd: path.dirname(executable), stdio: ['ignore', 'pipe', 'pipe'] });
     engineProcess = child;
-    const writeEngineOutput = (chunk) => String(chunk).split(/\r?\n/).map((line) => line.trim()).filter(line=>line && !/^LR_SUPERVISOR_CHILD=\d+$/.test(line)).forEach((line) => pushLog(`[winws] ${line}`));
-    engineProcess.stdout?.on('data', writeEngineOutput);
-    engineProcess.stderr?.on('data', writeEngineOutput);
+    captureProcessOutput(child,'winws');
     child.once('error', (error) => { pushLog(`Ошибка запуска: ${error.message}`); if (engineProcess === child) engineProcess = null; });
     child.once('exit', (code) => {
       if (!expectedStops.has(child)) reportUnexpectedExit('dpi', code);
       if (!expectedStops.has(child) && code !== null) pushLog(`Движок неожиданно завершился с кодом ${code}. Причина указана строками [winws] выше.`);
       if (engineProcess === child) engineProcess = null;
     });
-    const earlyExit = await waitForEarlyExit(child);
+    const earlyExit = await waitForEarlyExit(child,5000,true);
     if (operation?.cancelled) { await stopEngine({ recover: false }); checkOperation(operation); }
     if (earlyExit) {
+      expectedStops.add(child);
+      await terminateChild(child);
       engineProcess = null;
       const reason = earlyExit.error ? earlyExit.error.message : `код ${earlyExit.code}`;
       pushLog(`Движок не запущен: ${reason}`);
-      return { ok: false, message: 'Движок завершился до запуска. Откройте журнал: там указана причина от winws.' };
+      return { ok: false, message: `DPI не запущен: ${reason}. Подробности — в журнале.` };
     }
     if (vlessIsRunning()) await refreshVlessRouting(operation);
     const next = { ...readState(), active: engineIsRunning() }; writeState(next); pushLog(`Движок запущен: ${state.profile.strategy}.`);
@@ -1143,10 +1146,10 @@ registerIpc('engine:testStrategy', async (_event, strategy) => {
     if ((await otherWinwsPids({ force: true })).length) return { ok: false, message: 'Сначала остановите внешний zapret/Winws: одновременные движки нельзя тестировать корректно.' };
     const session = await prepareDpiCheck(operation,state.profile);
     if (session.errors.length) return dnsFailureReport(session);
-    operation.dpiRouteDomains=[...createProfile({...state.profile,catalogVersion:strategy.startsWith('fs1104')?2:state.profile.catalogVersion}).domains];
+    operation.dpiRouteDomains=[...createProfile({...state.profile,catalogVersion:/^fs(?:1104|200)/.test(strategy)?2:state.profile.catalogVersion}).domains];
     testStarted = true;
     await stopEngine();
-    const profile = createProfile({ ...state.profile, strategy, catalogVersion:strategy.startsWith('fs1104')?2:state.profile.catalogVersion });
+    const profile = createProfile({ ...state.profile, strategy, catalogVersion:/^fs(?:1104|200)/.test(strategy)?2:state.profile.catalogVersion });
     writeState({ ...state, profile, active: false });
     pushLog(`Тест стратегии «${strategy}» начат.`);
     const started = await startEngine();
@@ -1188,7 +1191,7 @@ registerIpc('engine:autoSelect', async () => {
       operation.progress = { strategy, index: index + 1, total: strategies.length };
       publishProgress();
       if (operation.cancelled) return { ok: false, message: 'Автоподбор остановлен пользователем.' };
-      const profile = createProfile({ ...state.profile, strategy, catalogVersion:strategy.startsWith('fs1104')?2:state.profile.catalogVersion });
+      const profile = createProfile({ ...state.profile, strategy, catalogVersion:/^fs(?:1104|200)/.test(strategy)?2:state.profile.catalogVersion });
       writeState({ ...state, profile, active: false });
       let keepEngine = false;
       try {

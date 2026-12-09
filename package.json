@@ -1,6 +1,6 @@
 {
   "name": "local-route",
-  "version": "0.30.2",
+  "version": "0.31.0",
   "private": true,
   "description": "Local-first Windows companion for managing DPI-bypass profiles.",
   "main": "src/main.js",
@@ -12,7 +12,7 @@
     "build:installer": "node scripts/package-installer.js"
   },
   "devDependencies": {
-    "electron": "44.9.3",
+    "electron": "45.6.2",
     "electron-builder": "26.15.3",
     "playwright": "1.62.1",
     "rcedit": "^5.0.2"

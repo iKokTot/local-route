@@ -41,7 +41,7 @@ test('ALT12 media, ALT13 ip-id, EXP UDP and literal fake-TLS marker retain separ
   assert(args('fs1104Alt13').includes('--dpi-desync-repeats=5'));
   assert(args('fs1104Exp').includes('--filter-l7=discord,stun,unknown'));
   assert(args('fs1104FakeTlsAuto').includes('--dpi-desync-fake-tls=!'));
-  assert.equal(AUTO_STRATEGIES.length,22);assert.equal(AUTO_STRATEGIES.at(-1),'zapretAlt5');
+  assert.equal(AUTO_STRATEGIES.length, 22 + require('../src/config/flowseal-2.0.0.json').strategies.length);assert.equal(AUTO_STRATEGIES.at(-1),'zapretAlt5');
 });
 test('Legacy strategy IDs still produce legacy commands; upgraded domain catalog is explicit',()=>{
   const legacy=createProfile({services:['youtube','discord'],strategy:'zapretAlt12',catalogVersion:1});

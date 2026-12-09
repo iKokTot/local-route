@@ -1,7 +1,8 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const crypto=require('node:crypto');
-const COMPONENTS=['bin','sing-box/sing-box-1.14.2-windows-amd64','tg-ws'];
+const versions=require('../src/config/engine-versions.json');
+const COMPONENTS=['bin','zapret2',versions.singBox.directory,'tg-ws'];
 function componentDigest(root,component){
   const entries=[];let bytes=0;
   function walk(relative){

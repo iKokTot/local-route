@@ -673,6 +673,15 @@ test('command groups explain unavailable actions without relying on disabled too
   assert.deepEqual(page.errors,[]);await page.close();
 });
 
+test('settings project buttons open the current GitHub, Telegram and MAX destinations',async()=>{
+  const page=await open();await page.locator('.topbar [data-page="settings"]').click();
+  for(const [id,url] of [['open-release-channel','https://t.me/localroutedpi'],['open-max-channel','https://max.ru/channel_LocalRoute'],['open-repository','https://github.com/iKokTot/local-route']]){
+    await page.locator('#'+id).click();
+    assert.equal(await page.evaluate(url=>mock.calls.some(c=>c.name==='open'&&c.raw===url),url),true);
+  }
+  assert.deepEqual(page.errors,[]);await page.close();
+});
+
 test('Telegram shows local readiness separately from recorded transport errors',async()=>{
   const initial=fixture();initial.telegramActive=true;
   const page=await open(initial);await nav(page,'telegram');

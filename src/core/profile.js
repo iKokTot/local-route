@@ -55,6 +55,7 @@ const UPSTREAM_STRATEGIES = Object.freeze([
 ]);
 const STRATEGIES = Object.freeze([
   { id: 'auto', label: 'Автоподбор — все профили' },
+  ...require('../config/flowseal-2.0.0.json').strategies.map(({id,label})=>({id,label})),
   ...require('../config/flowseal-1.10.4.json').strategies.map(({id,label})=>({id,label})),
   ...UPSTREAM_STRATEGIES.map(strategy=>({...strategy,label:strategy.label+' · прежняя версия'})),
   { id: 'alt12', label: 'Упрощённый ALT12' },
@@ -68,6 +69,7 @@ const STRATEGY_IDS = new Set(STRATEGIES.map((strategy) => strategy.id));
 // Original ALT5 captures broad TCP traffic; keep our prior scoped adaptation
 // as the last fallback instead of silently widening network interception.
 const AUTO_STRATEGIES = Object.freeze([
+  ...require('../config/flowseal-2.0.0.json').strategies.map(s=>s.id),
   ...UPSTREAM_STRATEGIES.filter(s=>s.id!=='zapretAlt5').map(strategy=>STRATEGIES.find(s=>s.id.startsWith('fs1104') && s.label.split(' · ')[0]===strategy.label)?.id).filter(Boolean),
   'zapretAlt5'
 ]);

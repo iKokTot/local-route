@@ -1,0 +1,2 @@
+# Engine manifests verify exact upstream bytes, including text resources and Lua.
+engine/** -text

@@ -45,6 +45,28 @@ function load({ vlessCheck, commands, networkDetect, spawnChild, checkInput, moc
   return { handlers, context, tasks, appEvents };
 }
 
+test('project link IPC opens the three current destinations and rejects other links',async()=>{
+  const {handlers,tasks}=load();
+  for(const url of ['https://t.me/localroutedpi','https://max.ru/channel_LocalRoute','https://github.com/iKokTot/local-route'])await handlers.get('external:open')(null,url);
+  assert.equal(tasks.filter(t=>t.url).length,3);
+  assert.equal((await handlers.get('external:open')(null,'https://t.me/TheLocalRoute')).ok,false);
+  assert.equal((await handlers.get('external:open')(null,'https://example.org')).ok,false);
+  assert.equal(tasks.filter(t=>t.url).length,3);
+});
+
+test('DPI readiness requires capture confirmation, tolerates split log chunks and cleans listeners',async()=>{
+  const {context}=load();const {EventEmitter}=require('node:events');
+  const child=new EventEmitter();child.stdout=new EventEmitter();child.stderr=new EventEmitter();context.readinessFixture=child;
+  const ready=vm.runInContext('waitForEarlyExit(readinessFixture,100,true)',context);
+  child.stdout.emit('data',Buffer.from('windivert initialized. capt'));
+  child.stdout.emit('data',Buffer.from('ure is started.\n'));
+  assert.equal(await ready,null);
+  assert.equal(child.stdout.listenerCount('data'),0);
+  const timeout=await vm.runInContext('waitForEarlyExit(readinessFixture,5,true)',context);
+  assert.match(timeout.error.message,/не подтвердил/);
+  assert.equal(child.stderr.listenerCount('data'),0);
+});
+
 test('Updates do not lock network operations, notify once and open only a validated release URL',async()=>{
   let requests=0;
   const version='99.0.0';

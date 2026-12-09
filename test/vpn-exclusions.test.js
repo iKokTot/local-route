@@ -89,7 +89,7 @@ test('exclusions persist across repeated profile normalization without becoming 
 });
 
 test('bundled sing-box accepts exclusion configurations for VLESS and Hysteria2 offline', {skip:process.platform!=='win32'}, async () => {
-  const executable = path.resolve(__dirname,'../engine/sing-box/sing-box-1.14.2-windows-amd64/sing-box.exe');
+  const executable = path.resolve(__dirname,'../engine/sing-box/sing-box-1.14.8-windows-amd64/sing-box.exe');
   for(const input of [uri,'hy2://password@server.example:443?sni=server.example']) {
     const config = createSingBoxConfig(input,{mode:'exclude',excludedDomains:['avito.ru','ozon.ru'],excludedApps:['chrome.exe']},{ipv6:true,dpiDomains:['youtube.com']});
     const result = await runWithInput(executable,['check','-c','stdin'],{input:JSON.stringify(config)});
@@ -114,7 +114,7 @@ test('real core restores excluded domain from DNS identity even when HTTP contai
     // All resolution and HTTP stay on loopback. No TUN or real VPN is started.
     config.dns.servers[config.dns.servers.findIndex(s=>s.tag==='local-dns')]={type:'hosts',tag:'local-dns',predefined:{'avito.test':['127.0.0.1']}};
     config.route.rules=[{inbound:['fixture-dns'],action:'hijack-dns'},...config.route.rules.filter(rule=>rule.action==='sniff'||rule.domain_suffix),{action:'reject'}];
-    const executable=path.resolve(__dirname,'../engine/sing-box/sing-box-1.14.2-windows-amd64/sing-box.exe');
+    const executable=path.resolve(__dirname,'../engine/sing-box/sing-box-1.14.8-windows-amd64/sing-box.exe');
     const checked=await runWithInput(executable,['check','-c','stdin'],{input:JSON.stringify(config)});
     assert(checked.ok,checked.output);
     require('../scripts/build-process-host').buildHost();

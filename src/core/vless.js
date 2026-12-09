@@ -88,7 +88,9 @@ function createSingBoxConfig(uri, rawProfile, { ipv6 = false, dpiDomains = [], d
     // Do not use 172.16/12 here: Docker, WSL and several VPN clients commonly
     // reserve it, causing Windows to reject the TUN address as already present.
     // 198.18/15 is the benchmarking range and is safe as an internal TUN subnet.
-    inbounds: [{ type: 'tun', tag: 'local-route-tun', interface_name: 'LocalRouteVless', address: ['198.18.0.1/30', ...(ipv6 ? ['fdfe:dcba:9876::1/126'] : [])], auto_route: true, strict_route: true, stack: 'mixed', mtu: 1400 }, ...(diagnosticPort ? [{type:'http',tag:'local-route-health',listen:'127.0.0.1',listen_port:diagnosticPort}] : [])],
+    // Capture IPv6 even if uplink detection fails or IPv6 appears after startup.
+    // Detection controls DNS compatibility, never whether IPv6 bypasses TUN.
+    inbounds: [{ type: 'tun', tag: 'local-route-tun', interface_name: 'LocalRouteVless', address: ['198.18.0.1/30', 'fdfe:dcba:9876::1/126'], auto_route: true, strict_route: true, stack: 'mixed', mtu: 1400 }, ...(diagnosticPort ? [{type:'http',tag:'local-route-health',listen:'127.0.0.1',listen_port:diagnosticPort}] : [])],
     outbounds: [outbound, { type: 'direct', tag: 'direct', domain_resolver: 'local-dns' }],
     route: {
       auto_detect_interface: true,

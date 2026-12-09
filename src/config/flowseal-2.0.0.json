@@ -1,0 +1,1536 @@
+{
+  "release": "2.0.0",
+  "archiveSha256": "d684dd566ff286a4c4fc5615e06455058859f01e98142e2853468a9509ac3d70",
+  "strategies": [
+    {
+      "id": "fs200ALT",
+      "label": "Zapret2 ALT",
+      "file": "general (ALT).bat",
+      "sourceSha256": "8f11f6d22acf89ce50976af337f6bd95cc9824f1a759f5f0bb0579112651cfa4",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google2:repeats=4",
+            "--lua-desync=fake:blob=quic_google3:repeats=1",
+            "--lua-desync=send:repeats=1:dir=out",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6",
+            "--lua-desync=fake:blob=quic_google2:repeats=3"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ts=-600000:ip_id=zero:repeats=5",
+            "--lua-desync=fakedsplit:pos=1,sld+1,midsld+1:tcp_ts=-600000:nofake4:ip_id=zero:repeats=5",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ts=-600000:ip_id=zero:repeats=6",
+            "--lua-desync=fakedsplit:pos=1,sld+1,midsld+1:tcp_ts=-600000:seqovl=620:nofake4:ip_id=zero:repeats=5",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=stun2:tcp_ts=-600000:repeats=6",
+            "--lua-desync=fake:blob=tls_google2:tcp_ts=-600000:repeats=6",
+            "--lua-desync=fakedsplit:tcp_ts=-600000:repeats=6",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=6",
+            "--lua-desync=fakedsplit:tcp_ts=-600000:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT10",
+      "label": "Zapret2 ALT10",
+      "file": "general (ALT10).bat",
+      "sourceSha256": "481e84ce4d984776e80f4891f641baff31c1bc419e0e23f2f1fe490b4db0be75",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:ip_id=zero:repeats=6",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=stun:tcp_ts=-600000:repeats=6",
+            "--lua-desync=fake:blob=tls_4pda:tcp_ts=-600000:repeats=6",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT11",
+      "label": "Zapret2 ALT11",
+      "file": "general (ALT11).bat",
+      "sourceSha256": "6db1cfc1f8f8df54e697d4443098353d39a30eb162205f13f09240d85a89e5d8",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google2:repeats=4",
+            "--lua-desync=fake:blob=quic_google3:repeats=1",
+            "--lua-desync=udplen:increment=32:min=1200:max=1300",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=7",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=6",
+            "--lua-desync=multisplit:pos=sld,sld+3,endhost-1:seqovl=600:seqovl_pattern=tls_google3:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=stun2:tcp_ts=-600000:repeats=8",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=661:seqovl_pattern=tls_sferum",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=661:seqovl_pattern=tls_sferum",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT12",
+      "label": "Zapret2 ALT12",
+      "file": "general (ALT12).bat",
+      "sourceSha256": "5a0dce4d45e648a975d70fc59836af8b673dd35e286fd49e873cc0f4f4ac5130",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=11",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery",
+            "--lua-desync=fake:blob=stun:repeats=3",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=3",
+            "--payload=stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=3"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=hostfakesplit:host=www.google.com:tcp_ts=-600000:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=stun:tcp_ts=-600000:repeats=8",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=661:seqovl_pattern=tls_sferum",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=661:seqovl_pattern=tls_sferum",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT13",
+      "label": "Zapret2 ALT13",
+      "file": "general (ALT13).bat",
+      "sourceSha256": "e27d3f80ef70b1400f835e2a9154a0e2c6cad16d3f51675f7ce784c3dd68eeb3",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=5",
+            "--lua-desync=quic_upgrade",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=5"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:repeats=7",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=hostfakesplit:host=www.google.com:midhost=midsld-1:tcp_ts=-600000:ip_id=zero:repeats=4",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_sochi_park:tcp_ts=-600000:repeats=5",
+            "--lua-desync=fake:blob=stun2:tcp_ts=-600000:repeats=5",
+            "--lua-desync=hostfakesplit:host=mail.ru:tcp_ts=-600000:repeats=5",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sochi_park:tcp_ts=-600000:repeats=5",
+            "--lua-desync=hostfakesplit:host=mail.ru:tcp_ts=-600000:repeats=5",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT14",
+      "label": "Zapret2 ALT14",
+      "file": "general (ALT14).bat",
+      "sourceSha256": "1a9c7749c351172a28905b14831ef8b34165b7ac2a0c6d23d546fa5f26216dc4",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google2:repeats=6",
+            "--lua-desync=fake:blob=quic_google3:repeats=1",
+            "--lua-desync=udplen:increment=32:min=1200:max=1300",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=quic_google2:repeats=5",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=2"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=7",
+            "--lua-desync=multidisorder:pos=1,midsld",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=11",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=7",
+            "--lua-desync=multidisorder:pos=1,sld+2,midsld+2,endhost-3:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello,http_req",
+            "--lua-desync=fake:blob=stun2:tcp_seq=-10000:tcp_ack=-66000:repeats=3",
+            "--lua-desync=fake:blob=tls_sochi_park:tcp_seq=-10000:tcp_ack=-66000:repeats=6",
+            "--lua-desync=multidisorder:pos=1,midsld",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT2",
+      "label": "Zapret2 ALT2",
+      "file": "general (ALT2).bat",
+      "sourceSha256": "0566575608278531fa55d7307bf4f86e760705659c1591a1ced4e1cd9d94db72",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=multisplit:pos=2:seqovl=652:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=multisplit:pos=2:seqovl=652:seqovl_pattern=tls_google:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello,http_req",
+            "--lua-desync=multisplit:pos=2:seqovl=652:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT3",
+      "label": "Zapret2 ALT3",
+      "file": "general (ALT3).bat",
+      "sourceSha256": "9c514ef7dc72f3966702a37e54a1dc9d1c400b92d11acd16cf23897747e6a6a2",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ts=-600000",
+            "--lua-desync=hostfakesplit:host=www.google.com:tcp_ts=-600000",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ts=-600000:ip_id=zero",
+            "--lua-desync=hostfakesplit:host=www.google.com:tcp_ts=-600000:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=ya.ru:tcp_ts=-600000",
+            "--lua-desync=hostfakesplit:host=ya.ru:tcp_ts=-600000",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000",
+            "--lua-desync=hostfakesplit:host=ya.ru:tcp_ts=-600000",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT4",
+      "label": "Zapret2 ALT4",
+      "file": "general (ALT4).bat",
+      "sourceSha256": "245b62caea17eb66b69e547f792e80104422da4e3433aa36904e1431db9957ae",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google2:repeats=2",
+            "--lua-desync=fake:blob=quic_google3:repeats=1",
+            "--lua-desync=udplen:increment=32:min=1200:max=1300",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_seq=1000:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--lua-desync=multisplit",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_seq=1000:tcp_ack=-66000:tcp_ts_up:ip_id=zero:repeats=11",
+            "--lua-desync=fake:blob=tls_google3:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=1000:tcp_ack=-66000:tcp_ts_up:ip_id=zero:repeats=6",
+            "--lua-desync=multisplit:pos=1,sld,sld+3,endhost-1:seqovl=600:seqovl_pattern=tls_google3:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=stun:tcp_seq=1000:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--lua-desync=fake:blob=tls_google:tcp_seq=1000:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--lua-desync=multisplit",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_seq=1000:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--lua-desync=multisplit",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT6",
+      "label": "Zapret2 ALT6",
+      "file": "general (ALT6).bat",
+      "sourceSha256": "348423cf91aeb5b8426f5eb9f9503af924e3be3f49c3c01c73461a742943972f",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello,http_req",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT7",
+      "label": "Zapret2 ALT7",
+      "file": "general (ALT7).bat",
+      "sourceSha256": "95c1bf112a161753d43529bbf3483194674fa139d49e704ec6e6400a31c4792d",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--lua-desync=quic_upgrade",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=multisplit:pos=2,sld+2,midsld+2,endhost-3:seqovl=600:seqovl_pattern=tls_google3",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=multisplit:pos=2,sld+2,midsld+2,endhost-3:seqovl=600:seqovl_pattern=tls_google3:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello,http_req",
+            "--lua-desync=multisplit:pos=2,sld+2,midsld+2,endhost-3:seqovl=600:seqovl_pattern=tls_google3",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT8",
+      "label": "Zapret2 ALT8",
+      "file": "general (ALT8).bat",
+      "sourceSha256": "b2c40a42a8a1af9bcc424e9a6c5faf01e33fba195472c1fdbca8fdd47167adea",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:ip_id=zero:repeats=6",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200ALT9",
+      "label": "Zapret2 ALT9",
+      "file": "general (ALT9).bat",
+      "sourceSha256": "ad9c994b5f300afbc14a2490976dd9e8ef2e0a172ded49ec699ae898ea8719dc",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google2:repeats=4:ip_id=zero",
+            "--lua-desync=fake:blob=quic_google3:repeats=1:ip_id=zero",
+            "--lua-desync=send:repeats=1:dir=out:ip_id=zero",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=hostfakesplit:host=www.google.com:tcp_ts=-600000:repeats=4",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=hostfakesplit:host=www.google.com:tcp_ts=-600000:ip_id=zero:repeats=4",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello,http_req",
+            "--lua-desync=hostfakesplit:host=ozon.ru:tcp_ts=-600000:tcp_md5:repeats=4",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200EXP",
+      "label": "Zapret2 EXP",
+      "file": "general (EXP).bat",
+      "sourceSha256": "54d193b6b622d13433c1e1a61d149cc617107bf7639d044197fe468619627a63",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-l7=quic",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google2:repeats=4:ip_id=zero",
+            "--lua-desync=fake:blob=quic_google3:repeats=1:ip_id=zero",
+            "--lua-desync=send:repeats=1:dir=out:ip_id=zero",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun,unknown",
+            "--out-range=a",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=quic_google2:repeats=6",
+            "--lua-desync=fake:blob=quic_google3:repeats=1",
+            "--lua-desync=udplen:increment=32:min=1200:max=1300",
+            "--out-range=-n4",
+            "--payload=unknown",
+            "--lua-desync=fake:blob=quic_google2:repeats=6",
+            "--lua-desync=fake:blob=quic_google3:repeats=1",
+            "--lua-desync=udplen:increment=32:min=1200:max=1300"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=hostfakesplit:host=www.google.com:tcp_ts=-600000:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello,http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=4",
+            "--lua-desync=multisplit:pos=1:seqovl=480:seqovl_pattern=stun2",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200FAKETLSAUTOALT",
+      "label": "Zapret2 FAKE TLS AUTO ALT",
+      "file": "general (FAKE TLS AUTO ALT).bat",
+      "sourceSha256": "aef1ea54f442da93d49f970c597cd22f05930d4368aae655b8560a60beb7ab0a",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google2:repeats=3:ip_id=zero",
+            "--lua-desync=fake:blob=quic_google3:repeats=2:ip_id=zero",
+            "--lua-desync=send:repeats=1:dir=out:ip_id=zero",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=8",
+            "--lua-desync=fakedsplit:pos=1,sld+2,midsld-1:nofake4:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=8",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:ip_id=zero:repeats=5",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:ip_id=zero:repeats=8",
+            "--lua-desync=fakedsplit:pos=1,sld+2,midsld-1:nofake4:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:ip_id=zero:repeats=6",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=8",
+            "--lua-desync=fakedsplit:pos=1,sld+2,midsld-1:nofake4:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=8",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=8",
+            "--lua-desync=fakedsplit:pos=1,sld+2,midsld-1:nofake4:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=8",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200FAKETLSAUTOALT2",
+      "label": "Zapret2 FAKE TLS AUTO ALT2",
+      "file": "general (FAKE TLS AUTO ALT2).bat",
+      "sourceSha256": "b5ed9b29ffc91647eb69409928a8b7a821a2e45af107acdc3aab114c4b2dc7eb",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=11",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=10000000:tcp_ack=-66000:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=10000000:tcp_ack=-66000:ip_id=zero:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=10000000:tcp_ack=-66000:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_seq=10000000:tcp_ack=-66000:repeats=8",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200FAKETLSAUTOALT3",
+      "label": "Zapret2 FAKE TLS AUTO ALT3",
+      "file": "general (FAKE TLS AUTO ALT3).bat",
+      "sourceSha256": "76b12ba286e0d1fc0c71a0f784f74186c02c2cef5e8dc8ebf3aab21d5fd8add4",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_rutube:repeats=5",
+            "--lua-desync=quic_upgrade",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_ts=-600000:ip_id=zero:repeats=11",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ts=-600000:repeats=8",
+            "--lua-desync=multisplit:pos=1,midsld-1,endhost-1:seqovl=717:seqovl_pattern=tls_google2",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_ts=-600000:ip_id=zero:repeats=11",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ts=-600000:ip_id=zero:repeats=7",
+            "--lua-desync=multisplit:pos=1,midsld-1,endhost-1:seqovl=717:seqovl_pattern=tls_google2:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_ts=-600000:ip_id=zero:repeats=11",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_ts=-600000:repeats=8",
+            "--lua-desync=multisplit:pos=1,midsld-1,endhost-1:seqovl=717:seqovl_pattern=tls_google2",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=8",
+            "--lua-desync=multisplit:pos=1,midsld-1,endhost-1:seqovl=717:seqovl_pattern=tls_google2",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200FAKETLSAUTOALT4",
+      "label": "Zapret2 FAKE TLS AUTO ALT4",
+      "file": "general (FAKE TLS AUTO ALT4).bat",
+      "sourceSha256": "994789d2858aa4bc38d1748e7e12b534c41b4390da74812bb93b018e6ca6cb1b",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_rutube:repeats=5",
+            "--lua-desync=quic_upgrade",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6",
+            "--lua-desync=fake:blob=quic_google2:repeats=3",
+            "--lua-desync=fake:blob=quic_google3"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=6",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=5",
+            "--lua-desync=multisplit:pos=sld,sld+3,endhost-1:seqovl=600:seqovl_pattern=tls_google3:ip_id=zero",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=6",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=5",
+            "--lua-desync=multisplit:pos=sld,sld+3,endhost-1:seqovl=600:seqovl_pattern=tls_google3:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_seq=-10000:tcp_ack=-66000:repeats=11",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=-10000:tcp_ack=-66000:repeats=11",
+            "--lua-desync=multidisorder:pos=1,midsld",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_seq=-10000:tcp_ack=-66000:repeats=11",
+            "--lua-desync=multidisorder:pos=1,midsld",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200FAKETLSAUTO",
+      "label": "Zapret2 FAKE TLS AUTO",
+      "file": "general (FAKE TLS AUTO).bat",
+      "sourceSha256": "127706667983a32ab6825555ca6ebfbd2e1e34382f5fcbc74f8e880936a912ae",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google2:repeats=2",
+            "--lua-desync=fake:blob=quic_google3:repeats=1",
+            "--lua-desync=udplen:increment=32:pattern=zero4:min=1200:max=1300",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6",
+            "--lua-desync=fake:blob=quic_google2:repeats=3"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_seq=-10000:tcp_ack=-66000:repeats=11",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=-10000:tcp_ack=-66000:repeats=11",
+            "--lua-desync=multidisorder:pos=1,midsld",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=11",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=-10000:tcp_ack=-66000:ip_id=zero:repeats=11",
+            "--lua-desync=multidisorder:pos=1,midsld:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=zero4:tcp_seq=-10000:tcp_ack=-66000:repeats=11",
+            "--lua-desync=fake:blob=fake_default_tls:tls_mod=rnd,dupsid,sni=www.google.com:tcp_seq=-10000:tcp_ack=-66000:repeats=11",
+            "--lua-desync=multidisorder:pos=1,midsld",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_seq=-10000:tcp_ack=-66000:repeats=11",
+            "--lua-desync=multidisorder:pos=1,midsld",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200SIMPLEFAKEALT",
+      "label": "Zapret2 SIMPLE FAKE ALT",
+      "file": "general (SIMPLE FAKE ALT).bat",
+      "sourceSha256": "92dbd5401cdde5caca6240e6ba2bfcf49c8920d5ff6a2d790c2870bc39faecfd",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:ip_id=zero:repeats=6",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=stun2:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--lua-desync=fake:blob=tls_google:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_seq=2:tcp_ack=-66000:tcp_ts_up:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200SIMPLEFAKEALT2",
+      "label": "Zapret2 SIMPLE FAKE ALT2",
+      "file": "general (SIMPLE FAKE ALT2).bat",
+      "sourceSha256": "fad5a7f84fdc7457d04e03c7672a823d03d861ccf2df869aac07fe8038e80581",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:ip_id=zero:repeats=6",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=stun2:tcp_ts=-600000:repeats=6",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=6",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200SIMPLEFAKE",
+      "label": "Zapret2 SIMPLE FAKE",
+      "file": "general (SIMPLE FAKE).bat",
+      "sourceSha256": "471ed71ca522e7fd1176d34b35db19d009113d092893e3881d0f0e9925380810",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=hostfakesplit:host=www.google.com:tcp_ts=-600000:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello",
+            "--lua-desync=fake:blob=tls_google:tcp_ts=-600000:repeats=6",
+            "--payload=http_req",
+            "--lua-desync=fake:blob=tls_sferum:tcp_ts=-600000:repeats=6",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200Standard",
+      "label": "Zapret2 Standard",
+      "file": "general.bat",
+      "sourceSha256": "7d0a422c1bee10439d3c53c10941b66c950a911aefb6001095049271fd4b1a87",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello,http_req",
+            "--lua-desync=multisplit:pos=1:seqovl=568:seqovl_pattern=tls_4pda",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fs200StandardWS",
+      "label": "Zapret2 Standard · YouTube WS",
+      "file": "general.bat",
+      "sourceSha256": "7d0a422c1bee10439d3c53c10941b66c950a911aefb6001095049271fd4b1a87",
+      "groups": [
+        {
+          "name": "Domain Quic",
+          "tokens": [
+            "--name=Domain Quic",
+            "--filter-udp=443",
+            "--payload=quic_initial",
+            "--lua-desync=fake:blob=quic_google:repeats=6",
+            "--hostlist=@ALL@"
+          ]
+        },
+        {
+          "name": "Discord Voice",
+          "tokens": [
+            "--name=Discord Voice",
+            "--filter-udp=19294-19344,50000-50100",
+            "--filter-l7=discord,stun",
+            "--payload=discord_ip_discovery,stun",
+            "--lua-desync=fake:blob=ACTIVE_DISCORD:repeats=6"
+          ]
+        },
+        {
+          "name": "Discord Media",
+          "tokens": [
+            "--name=Discord Media",
+            "--filter-tcp=2053,2083,2087,2096,8443",
+            "--payload=tls_client_hello",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google",
+            "--hostlist=@GENERAL@"
+          ]
+        },
+        {
+          "name": "Youtube",
+          "tokens": [
+            "--name=Youtube",
+            "--filter-tcp=443",
+            "--payload=tls_client_hello",
+            "--lua-desync=multisplit:pos=1:seqovl=681:seqovl_pattern=tls_google:ip_id=zero",
+            "--hostlist=@GOOGLE@"
+          ]
+        },
+        {
+          "name": "Domain TLS",
+          "tokens": [
+            "--name=Domain TLS",
+            "--filter-tcp=80,443",
+            "--payload=tls_client_hello,http_req",
+            "--lua-desync=multisplit:pos=1:seqovl=568:seqovl_pattern=tls_4pda",
+            "--hostlist=@GENERAL@"
+          ]
+        }
+      ],
+      "youtubeWs": true
+    }
+  ]
+}

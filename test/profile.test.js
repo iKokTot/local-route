@@ -39,12 +39,12 @@ test('all fallback strategies are accepted and produce an engine command', () =>
     const profile = createProfile({ services: ['youtube'], strategy });
     const args = buildEngineArgs({ engineRoot: 'C:\\Engine', hostListPath: 'C:\\hosts.txt', profile });
     assert.equal(profile.strategy, strategy);
-    assert.ok(args.some((arg) => arg.startsWith('--dpi-desync=')));
+    assert.ok(args.some((arg) => arg.startsWith(strategy.startsWith('fs200')?'--lua-desync=':'--dpi-desync=')));
   }
 });
 
 test('autoselect contains the complete 22-profile Zapret catalogue with distinct commands', () => {
-  assert.equal(AUTO_STRATEGIES.length, 22);
+  assert.equal(AUTO_STRATEGIES.length, 22 + require('../src/config/flowseal-2.0.0.json').strategies.length);
   const commands = new Set(AUTO_STRATEGIES.map((strategy) => buildEngineArgs({
     engineRoot: 'C:\\Engine', hostListPath: 'C:\\hosts.txt', profile: { services: ['youtube', 'discord'], strategy }
   }).join('\n')));

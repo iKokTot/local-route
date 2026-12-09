@@ -12,6 +12,15 @@ const { responseResult, probeThroughProxy } = require('../src/core/vless-check')
 const { runWithInput } = require('../src/platform/windows');
 const uri = 'vless://11111111-1111-4111-8111-111111111111@server.example:443?security=tls&sni=server.example';
 
+test('IPv6 stays captured when the uplink detector cannot establish IPv6 availability',()=>{
+  for(const ipv6 of [false,true]){
+    const config=createSingBoxConfig(uri,{mode:'exclude'},{ipv6});
+    assert(config.inbounds[0].address.some(a=>a.includes(':')));
+    assert.equal(config.inbounds[0].strict_route,true);
+    assert.equal(config.route.final,'vless-out');
+  }
+});
+
 test('selective routing can identify domains and covers IPv4 and IPv6', () => {
   const config = createSingBoxConfig(uri, { services: ['chatgpt'], apps: ['ChatGPT.exe', 'codex.exe'] }, { ipv6: true });
   assert.equal(config.route.final, 'direct');
@@ -36,7 +45,7 @@ test('full routing keeps LAN and TGWs direct and sends remaining traffic through
 });
 
 test('Reality, TLS fingerprints and ALPN are preserved and accepted through stdin offline', {skip:process.platform!=='win32'}, async()=>{
-  const executable=path.resolve(__dirname,'../engine/sing-box/sing-box-1.14.2-windows-amd64/sing-box.exe');
+  const executable=path.resolve(__dirname,'../engine/sing-box/sing-box-1.14.8-windows-amd64/sing-box.exe');
   const reality=uri.replace('security=tls','security=reality')+'&pbk=jNXHt1yRo0vDuchQlIP6Z0ZvjT3KtzVI-T4E7RoLJS0&sid=0123456789abcdef&fp=chrome';
   for(const transport of ['', '&type=ws&path=%2Ftest&host=server.example','&type=grpc&serviceName=test','&type=httpupgrade&path=%2Ftest']){
     const config=createVlessCheckConfig(transport ? uri+transport+'&fp=firefox&alpn=h2%2Chttp%2F1.1':reality,23456);
@@ -46,9 +55,9 @@ test('Reality, TLS fingerprints and ALPN are preserved and accepted through stdi
     assert(result.ok,result.output);
   }
 });
-test('TUN does not advertise IPv6 unless the uplink supports it', () => {
+test('TUN captures IPv6 independently of uplink detection', () => {
   const config = createSingBoxConfig(uri, { services: ['chatgpt'] });
-  assert.deepEqual(config.inbounds[0].address, ['198.18.0.1/30']);
+  assert.deepEqual(config.inbounds[0].address, ['198.18.0.1/30','fdfe:dcba:9876::1/126']);
   assert.equal(config.inbounds[0].strict_route, true);
 });
 test('probe targets include every selected service and custom domain, also with apps only', () => {
@@ -99,7 +108,7 @@ test('a stalled proxy is bounded by the check timeout', async () => {
   } finally { for (const socket of sockets) socket.destroy(); await new Promise((resolve) => proxy.close(resolve)); }
 });
 test('bundled sing-box validates selective, full and diagnostic configurations offline', { skip: process.platform !== 'win32' }, () => {
-  const executable = path.resolve(__dirname, '../engine/sing-box/sing-box-1.14.2-windows-amd64/sing-box.exe');
+  const executable = path.resolve(__dirname, '../engine/sing-box/sing-box-1.14.8-windows-amd64/sing-box.exe');
   assert(fs.existsSync(executable));
   const file = path.join(os.tmpdir(), `local-route-config-check-${process.pid}.json`);
   try {
@@ -114,7 +123,7 @@ test('Windows process rules distinguish a selected executable from an unselected
   const selected = path.join(directory, 'local-route-selected.exe');
   const helper = path.join(directory, 'request.cjs');
   const configFile = path.join(directory, 'config.json');
-  const executable = path.resolve(__dirname, '../engine/sing-box/sing-box-1.14.2-windows-amd64/sing-box.exe');
+  const executable = path.resolve(__dirname, '../engine/sing-box/sing-box-1.14.8-windows-amd64/sing-box.exe');
   let served = 0;
   const target = http.createServer((_request, response) => { served++; response.writeHead(200); response.end('local fixture'); });
   let engine;
